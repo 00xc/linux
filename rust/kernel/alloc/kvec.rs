@@ -1057,8 +1057,8 @@ impl<T> AsPageIter for VVec<T> {
         T: 'a;
 
     fn page_iter(&mut self) -> Self::Iter<'_> {
-        let ptr = self.ptr.cast();
-        let size = self.layout.size();
+        let ptr = NonNull::from(self.as_slice()).cast();
+        let size = self.len() * core::mem::size_of::<T>();
 
         // SAFETY:
         // - `ptr` is a valid pointer to the beginning of a `Vmalloc` allocation.
