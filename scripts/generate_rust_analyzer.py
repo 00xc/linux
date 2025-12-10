@@ -136,6 +136,13 @@ def generate_crates(srctree, objtree, sysroot_src, external_src, cfgs, core_edit
     )
 
     append_crate(
+        "kalloc"
+        srctree / "rust" / "kalloc" / "src" / "lib.rs",
+        ["core", "pin_init"],
+        cfg=["kernel"]
+    )
+
+    append_crate(
         "ffi",
         srctree / "rust" / "ffi.rs",
         ["core", "compiler_builtins"],
@@ -162,7 +169,7 @@ def generate_crates(srctree, objtree, sysroot_src, external_src, cfgs, core_edit
 
     append_crate_with_generated("bindings", ["core", "ffi", "pin_init"])
     append_crate_with_generated("uapi", ["core", "ffi", "pin_init"])
-    append_crate_with_generated("kernel", ["core", "macros", "build_error", "pin_init", "ffi", "bindings", "uapi"])
+    append_crate_with_generated("kernel", ["core", "macros", "build_error", "pin_init", "ffi", "bindings", "uapi", "kalloc"])
 
     def is_root_crate(build_file, target):
         try:
