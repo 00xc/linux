@@ -183,25 +183,13 @@ pub unsafe trait Allocator {
     /// - valid for reads and writes for `layout.size()` bytes, until it is passed to
     ///   [`Allocator::free`] or [`Allocator::realloc`],
     /// - aligned to `layout.align()`,
-    fn alloc(
-        layout: Layout,
-        flags: Self::Flags,
-        nid: NumaNode,
-    ) -> Result<NonNull<[u8]>, AllocError> {
+    fn alloc(layout: Layout, flags: Self::Flags) -> Result<NonNull<[u8]>, AllocError> {
         // SAFETY: Passing `None` to `realloc` is valid by its safety requirements and asks for a
         // new memory allocation.
-        unsafe { Self::realloc(None, layout, Layout::new::<()>(), flags, nid) }
+        unsafe { Self::realloc(None, layout, Layout::new::<()>(), flags) }
     }
 
-    /// Re-allocate an existing memory allocation to satisfy the requested `layout` and
-    /// a specific NUMA node request to allocate the memory for.
-    ///
-    /// Systems employing a Non Uniform Memory Access (NUMA) architecture contain collections of
-    /// hardware resources including processors, memory, and I/O buses, that comprise what is
-    /// commonly known as a NUMA node.
-    ///
-    /// `nid` stands for NUMA id, i. e. NUMA node identifier, which is a non-negative integer
-    /// if a node needs to be specified, or [`NumaNode::NO_NODE`] if the caller doesn't care.
+    /// Re-allocate an existing memory allocation to satisfy the requested `layout`.
     ///
     /// If the requested size is zero, `realloc` behaves equivalent to `free`.
     ///
@@ -238,7 +226,6 @@ pub unsafe trait Allocator {
         layout: Layout,
         old_layout: Layout,
         flags: Self::Flags,
-        nid: NumaNode,
     ) -> Result<NonNull<[u8]>, AllocError>;
 
     /// Free an existing memory allocation.
@@ -260,7 +247,6 @@ pub unsafe trait Allocator {
                 Layout::new::<()>(),
                 layout,
                 Self::Flags::default(),
-                NumaNode::NO_NODE,
             )
         };
     }
