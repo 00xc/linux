@@ -186,15 +186,11 @@
 //! C header: [`include/linux/workqueue.h`](srctree/include/linux/workqueue.h)
 
 use crate::{
-    alloc::{AllocError, Flags},
-    container_of,
-    prelude::*,
-    sync::Arc,
-    sync::LockClassKey,
-    time::Jiffies,
+    alloc::Flags, container_of, prelude::*, sync::Arc, sync::LockClassKey, time::Jiffies,
     types::Opaque,
 };
 use core::marker::PhantomData;
+use kalloc::AllocError;
 
 /// Creates a [`Work`] initialiser with the given name and a newly-created lock class.
 #[macro_export]

@@ -126,9 +126,10 @@
 //! ```
 
 use crate::{
-    alloc::{AllocError, Flags},
+    alloc::Flags,
     error::{self, Error},
 };
+use kalloc::AllocError;
 use pin_init::{init_from_closure, pin_init_from_closure, Init, PinInit};
 
 /// Smart pointer that can initialize memory in-place.

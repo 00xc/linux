@@ -22,7 +22,8 @@ pub use ::ffi::{
     c_ushort, c_void, CStr,
 };
 
-pub use crate::alloc::{flags::*, Box, KBox, KVBox, KVVec, KVec, VBox, VVec, Vec};
+pub use crate::alloc::{flags::*, KBox, KVBox, KVVec, KVec, VBox, VVec};
+pub use kalloc::{Box, Vec};
 
 #[doc(no_inline)]
 pub use macros::{export, fmt, kunit_tests, module, vtable};

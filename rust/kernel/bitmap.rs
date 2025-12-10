@@ -6,11 +6,12 @@
 //!
 //! C headers: [`include/linux/bitmap.h`](srctree/include/linux/bitmap.h).
 
-use crate::alloc::{AllocError, Flags};
+use crate::alloc::Flags;
 use crate::bindings;
 #[cfg(not(CONFIG_RUST_BITMAP_HARDENED))]
 use crate::pr_err;
 use core::ptr::NonNull;
+use kalloc::AllocError;
 
 /// Represents a C bitmap. Wraps underlying C bitmap API.
 ///

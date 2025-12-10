@@ -7,13 +7,9 @@
 //! C headers: [`include/linux/iov_iter.h`](srctree/include/linux/iov_iter.h),
 //! [`include/linux/uio.h`](srctree/include/linux/uio.h)
 
-use crate::{
-    alloc::{Allocator, Flags},
-    bindings,
-    prelude::*,
-    types::Opaque,
-};
+use crate::{bindings, prelude::*, types::Opaque};
 use core::{marker::PhantomData, mem::MaybeUninit, ptr, slice};
+use kalloc::Allocator;
 
 const ITER_SOURCE: bool = bindings::ITER_SOURCE != 0;
 const ITER_DEST: bool = bindings::ITER_DEST != 0;
@@ -141,7 +137,7 @@ impl<'data> IovIterSource<'data> {
     pub fn copy_from_iter_vec<A: Allocator>(
         &mut self,
         out: &mut Vec<u8, A>,
-        flags: Flags,
+        flags: A::Flags,
     ) -> Result<usize> {
         out.reserve(self.len(), flags)?;
         let len = self.copy_from_iter_raw(out.spare_capacity_mut()).len();

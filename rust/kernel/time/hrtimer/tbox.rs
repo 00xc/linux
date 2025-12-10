@@ -20,7 +20,7 @@ use core::ptr::NonNull;
 pub struct BoxHrTimerHandle<T, A>
 where
     T: HasHrTimer<T>,
-    A: crate::alloc::Allocator,
+    A: kalloc::Allocator,
 {
     pub(crate) inner: NonNull<T>,
     _p: core::marker::PhantomData<A>,
@@ -31,7 +31,7 @@ where
 unsafe impl<T, A> HrTimerHandle for BoxHrTimerHandle<T, A>
 where
     T: HasHrTimer<T>,
-    A: crate::alloc::Allocator,
+    A: kalloc::Allocator,
 {
     fn cancel(&mut self) -> bool {
         // SAFETY: As we obtained `self.inner` from a valid reference when we
@@ -47,7 +47,7 @@ where
 impl<T, A> Drop for BoxHrTimerHandle<T, A>
 where
     T: HasHrTimer<T>,
-    A: crate::alloc::Allocator,
+    A: kalloc::Allocator,
 {
     fn drop(&mut self) {
         self.cancel();
@@ -63,7 +63,7 @@ where
     T: Send + Sync,
     T: HasHrTimer<T>,
     T: for<'a> HrTimerCallback<Pointer<'a> = Pin<Box<T, A>>>,
-    A: crate::alloc::Allocator,
+    A: kalloc::Allocator,
 {
     type TimerMode = <T as HasHrTimer<T>>::TimerMode;
     type TimerHandle = BoxHrTimerHandle<T, A>;
@@ -98,7 +98,7 @@ where
     T: 'static,
     T: HasHrTimer<T>,
     T: for<'a> HrTimerCallback<Pointer<'a> = Pin<Box<T, A>>>,
-    A: crate::alloc::Allocator,
+    A: kalloc::Allocator,
 {
     type CallbackTarget<'a> = Pin<&'a mut T>;
 

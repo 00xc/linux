@@ -4,13 +4,14 @@
 
 //! A wrapper around `Arc` for linked lists.
 
-use crate::alloc::{AllocError, Flags};
+use crate::alloc::Flags;
 use crate::prelude::*;
 use crate::sync::{Arc, ArcBorrow, UniqueArc};
 use core::marker::PhantomPinned;
 use core::ops::Deref;
 use core::pin::Pin;
 use core::sync::atomic::{AtomicBool, Ordering};
+use kalloc::AllocError;
 
 /// Declares that this type has some way to ensure that there is exactly one `ListArc` instance for
 /// this id.

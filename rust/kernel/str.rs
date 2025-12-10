@@ -3,7 +3,7 @@
 //! String representations.
 
 use crate::{
-    alloc::{flags::*, AllocError, KVec},
+    alloc::{flags::*, KVec},
     error::{to_result, Result},
     fmt::{self, Write},
     prelude::*,
@@ -12,6 +12,7 @@ use core::{
     marker::PhantomData,
     ops::{Deref, DerefMut, Index},
 };
+use kalloc::AllocError;
 
 pub use crate::prelude::CStr;
 

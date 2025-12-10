@@ -2,19 +2,14 @@
 
 //! Kernel page allocation and management.
 
-use crate::{
-    alloc::{AllocError, Flags},
-    bindings,
-    error::code::*,
-    error::Result,
-    uaccess::UserSliceReader,
-};
+use crate::{alloc::Flags, bindings, error::code::*, error::Result, uaccess::UserSliceReader};
 use core::{
     marker::PhantomData,
     mem::ManuallyDrop,
     ops::Deref,
     ptr::{self, NonNull},
 };
+use kalloc::AllocError;
 
 /// A bitwise shift for the page size.
 pub const PAGE_SHIFT: usize = bindings::PAGE_SHIFT as usize;

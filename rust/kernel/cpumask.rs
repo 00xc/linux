@@ -4,12 +4,8 @@
 //!
 //! C header: [`include/linux/cpumask.h`](srctree/include/linux/cpumask.h)
 
-use crate::{
-    alloc::{AllocError, Flags},
-    cpu::CpuId,
-    prelude::*,
-    types::Opaque,
-};
+use crate::{alloc::Flags, cpu::CpuId, prelude::*, types::Opaque};
+use kalloc::AllocError;
 
 #[cfg(CONFIG_CPUMASK_OFFSTACK)]
 use core::ptr::{self, NonNull};

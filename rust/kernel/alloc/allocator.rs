@@ -13,9 +13,10 @@ use core::alloc::Layout;
 use core::ptr;
 use core::ptr::NonNull;
 
-use crate::alloc::{AllocError, Allocator, NumaNode};
+use crate::alloc::NumaNode;
 use crate::bindings;
 use crate::page;
+use kalloc::{AllocError, Allocator};
 
 const ARCH_KMALLOC_MINALIGN: usize = bindings::ARCH_KMALLOC_MINALIGN;
 
@@ -141,6 +142,7 @@ impl Kmalloc {
 // - `realloc` satisfies the guarantees, since `ReallocFunc::call` has the same.
 unsafe impl Allocator for Kmalloc {
     const MIN_ALIGN: usize = ARCH_KMALLOC_MINALIGN;
+    type Flags = Flags;
 
     #[inline]
     unsafe fn realloc(
@@ -148,12 +150,11 @@ unsafe impl Allocator for Kmalloc {
         layout: Layout,
         old_layout: Layout,
         flags: Flags,
-        nid: NumaNode,
     ) -> Result<NonNull<[u8]>, AllocError> {
         let layout = Kmalloc::aligned_layout(layout);
 
         // SAFETY: `ReallocFunc::call` has the same safety requirements as `Allocator::realloc`.
-        unsafe { ReallocFunc::KREALLOC.call(ptr, layout, old_layout, flags, nid) }
+        unsafe { ReallocFunc::KREALLOC.call(ptr, layout, old_layout, flags, NumaNode::NO_NODE) }
     }
 }
 
@@ -211,6 +212,7 @@ impl Vmalloc {
 // - `realloc` satisfies the guarantees, since `ReallocFunc::call` has the same.
 unsafe impl Allocator for Vmalloc {
     const MIN_ALIGN: usize = kernel::page::PAGE_SIZE;
+    type Flags = Flags;
 
     #[inline]
     unsafe fn realloc(
@@ -218,11 +220,10 @@ unsafe impl Allocator for Vmalloc {
         layout: Layout,
         old_layout: Layout,
         flags: Flags,
-        nid: NumaNode,
     ) -> Result<NonNull<[u8]>, AllocError> {
         // SAFETY: If not `None`, `ptr` is guaranteed to point to valid memory, which was previously
         // allocated with this `Allocator`.
-        unsafe { ReallocFunc::VREALLOC.call(ptr, layout, old_layout, flags, nid) }
+        unsafe { ReallocFunc::VREALLOC.call(ptr, layout, old_layout, flags, NumaNode::NO_NODE) }
     }
 }
 
@@ -232,6 +233,7 @@ unsafe impl Allocator for Vmalloc {
 // - `realloc` satisfies the guarantees, since `ReallocFunc::call` has the same.
 unsafe impl Allocator for KVmalloc {
     const MIN_ALIGN: usize = ARCH_KMALLOC_MINALIGN;
+    type Flags = Flags;
 
     #[inline]
     unsafe fn realloc(
@@ -239,7 +241,6 @@ unsafe impl Allocator for KVmalloc {
         layout: Layout,
         old_layout: Layout,
         flags: Flags,
-        nid: NumaNode,
     ) -> Result<NonNull<[u8]>, AllocError> {
         // `KVmalloc` may use the `Kmalloc` backend, hence we have to enforce a `Kmalloc`
         // compatible layout.
@@ -247,7 +248,7 @@ unsafe impl Allocator for KVmalloc {
 
         // SAFETY: If not `None`, `ptr` is guaranteed to point to valid memory, which was previously
         // allocated with this `Allocator`.
-        unsafe { ReallocFunc::KVREALLOC.call(ptr, layout, old_layout, flags, nid) }
+        unsafe { ReallocFunc::KVREALLOC.call(ptr, layout, old_layout, flags, NumaNode::NO_NODE) }
     }
 }
 

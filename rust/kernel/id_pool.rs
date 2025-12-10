@@ -4,8 +4,9 @@
 
 //! Rust API for an ID pool backed by a [`BitmapVec`].
 
-use crate::alloc::{AllocError, Flags};
+use crate::alloc::Flags;
 use crate::bitmap::BitmapVec;
+use kalloc::AllocError;
 
 /// Represents a dynamic ID pool backed by a [`BitmapVec`].
 ///

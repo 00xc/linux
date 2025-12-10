@@ -17,7 +17,7 @@
 //! [`Arc`]: https://doc.rust-lang.org/std/sync/struct.Arc.html
 
 use crate::{
-    alloc::{AllocError, Flags, KBox},
+    alloc::{Flags, KBox},
     ffi::c_void,
     fmt,
     init::InPlaceInit,
@@ -34,6 +34,7 @@ use core::{
     pin::Pin,
     ptr::NonNull,
 };
+use kalloc::AllocError;
 use pin_init::{self, pin_data, InPlaceWrite, Init, PinInit};
 
 mod std_vendor;

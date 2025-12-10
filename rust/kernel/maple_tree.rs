@@ -189,7 +189,7 @@ impl<T: ForeignOwnable> MapleTree<T> {
             let value = unsafe { T::from_foreign(ptr) };
 
             let cause = if err == ENOMEM {
-                InsertErrorKind::AllocError(kernel::alloc::AllocError)
+                InsertErrorKind::AllocError(kalloc::AllocError)
             } else if err == EEXIST {
                 InsertErrorKind::Occupied
             } else {
@@ -466,7 +466,7 @@ impl<T: ForeignOwnable> MapleTreeAlloc<T> {
             let value = unsafe { T::from_foreign(ptr) };
 
             let cause = if err == ENOMEM {
-                AllocErrorKind::AllocError(kernel::alloc::AllocError)
+                AllocErrorKind::AllocError(kalloc::AllocError)
             } else if err == EBUSY {
                 AllocErrorKind::Busy
             } else {
@@ -586,7 +586,7 @@ pub enum InsertErrorKind {
     /// There is already a value in the requested range.
     Occupied,
     /// Failure to allocate memory.
-    AllocError(kernel::alloc::AllocError),
+    AllocError(kalloc::AllocError),
     /// The insertion request was invalid.
     InvalidRequest,
 }
@@ -596,7 +596,7 @@ impl From<InsertErrorKind> for Error {
     fn from(kind: InsertErrorKind) -> Error {
         match kind {
             InsertErrorKind::Occupied => EEXIST,
-            InsertErrorKind::AllocError(kernel::alloc::AllocError) => ENOMEM,
+            InsertErrorKind::AllocError(kalloc::AllocError) => ENOMEM,
             InsertErrorKind::InvalidRequest => EINVAL,
         }
     }
@@ -623,7 +623,7 @@ pub enum AllocErrorKind {
     /// There is not enough space for the requested allocation.
     Busy,
     /// Failure to allocate memory.
-    AllocError(kernel::alloc::AllocError),
+    AllocError(kalloc::AllocError),
     /// The insertion request was invalid.
     InvalidRequest,
 }
@@ -633,7 +633,7 @@ impl From<AllocErrorKind> for Error {
     fn from(kind: AllocErrorKind) -> Error {
         match kind {
             AllocErrorKind::Busy => EBUSY,
-            AllocErrorKind::AllocError(kernel::alloc::AllocError) => ENOMEM,
+            AllocErrorKind::AllocError(kalloc::AllocError) => ENOMEM,
             AllocErrorKind::InvalidRequest => EINVAL,
         }
     }

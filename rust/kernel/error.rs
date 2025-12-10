@@ -6,11 +6,8 @@
 //! C header: [`include/uapi/asm-generic/errno.h`](srctree/include/uapi/asm-generic/errno.h)\
 //! C header: [`include/linux/errno.h`](srctree/include/linux/errno.h)
 
-use crate::{
-    alloc::{layout::LayoutError, AllocError},
-    fmt,
-    str::CStr,
-};
+use crate::{alloc::layout::LayoutError, fmt, str::CStr};
+use kalloc::AllocError;
 
 use core::num::NonZeroI32;
 use core::num::TryFromIntError;

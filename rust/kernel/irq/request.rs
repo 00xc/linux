@@ -7,7 +7,6 @@
 
 use core::marker::PhantomPinned;
 
-use crate::alloc::Allocator;
 use crate::device::{Bound, Device};
 use crate::devres::Devres;
 use crate::error::to_result;
@@ -15,6 +14,7 @@ use crate::irq::flags::Flags;
 use crate::prelude::*;
 use crate::str::CStr;
 use crate::sync::Arc;
+use kalloc::Allocator;
 
 /// The value that can be returned from a [`Handler`] or a [`ThreadedHandler`].
 #[repr(u32)]

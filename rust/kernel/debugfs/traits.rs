@@ -3,7 +3,6 @@
 
 //! Traits for rendering or updating values exported to DebugFS.
 
-use crate::alloc::Allocator;
 use crate::fmt;
 use crate::fs::file;
 use crate::prelude::*;
@@ -14,6 +13,7 @@ use crate::transmute::{AsBytes, FromBytes};
 use crate::uaccess::{UserSliceReader, UserSliceWriter};
 use core::ops::{Deref, DerefMut};
 use core::str::FromStr;
+use kalloc::Allocator;
 
 /// A trait for types that can be written into a string.
 ///
