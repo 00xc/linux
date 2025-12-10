@@ -253,7 +253,7 @@ where
     ///
     /// New memory is allocated with `A`. The allocation may fail, in which case an error is
     /// returned. For ZSTs no memory is allocated.
-    pub fn new(x: T, flags: Flags) -> Result<Self, AllocError> {
+    pub fn new(x: T, flags: A::Flags) -> Result<Self, AllocError> {
         let b = Self::new_uninit(flags)?;
         Ok(Box::write(b, x))
     }
@@ -272,7 +272,7 @@ where
     /// assert_eq!(*b, 24_u64);
     /// # Ok::<(), Error>(())
     /// ```
-    pub fn new_uninit(flags: Flags) -> Result<Box<MaybeUninit<T>, A>, AllocError> {
+    pub fn new_uninit(flags: A::Flags) -> Result<Box<MaybeUninit<T>, A>, AllocError> {
         let layout = Layout::new::<MaybeUninit<T>>();
         let ptr = A::alloc(layout, flags, NumaNode::NO_NODE)?;
 
@@ -284,7 +284,7 @@ where
     /// Constructs a new `Pin<Box<T, A>>`. If `T` does not implement [`Unpin`], then `x` will be
     /// pinned in memory and can't be moved.
     #[inline]
-    pub fn pin(x: T, flags: Flags) -> Result<Pin<Box<T, A>>, AllocError>
+    pub fn pin(x: T, flags: A::Flags) -> Result<Pin<Box<T, A>>, AllocError>
     where
         A: 'static,
     {
@@ -336,7 +336,7 @@ where
     pub fn pin_slice<Func, Item, E>(
         mut init: Func,
         len: usize,
-        flags: Flags,
+        flags: A::Flags,
     ) -> Result<Pin<Box<[T], A>>, E>
     where
         Func: FnMut(usize) -> Item,
@@ -457,7 +457,7 @@ where
 
 impl<T, A> InPlaceInit<T> for Box<T, A>
 where
-    A: Allocator + 'static,
+    A: Allocator<Flags = Flags> + 'static,
 {
     type PinnedSelf = Pin<Self>;
 

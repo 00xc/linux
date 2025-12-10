@@ -5,7 +5,7 @@
 use super::{
     allocator::{KVmalloc, Kmalloc, Vmalloc, VmallocPageIter},
     layout::ArrayLayout,
-    AllocError, Allocator, Box, Flags, NumaNode,
+    AllocError, Allocator, Box, NumaNode,
 };
 use crate::{
     fmt,
@@ -322,7 +322,7 @@ where
     /// assert_eq!(&v, &[1, 2]);
     /// # Ok::<(), Error>(())
     /// ```
-    pub fn push(&mut self, v: T, flags: Flags) -> Result<(), AllocError> {
+    pub fn push(&mut self, v: T, flags: A::Flags) -> Result<(), AllocError> {
         self.reserve(1, flags)?;
         // SAFETY: The call to `reserve` was successful, so the capacity is at least one greater
         // than the length.
@@ -498,7 +498,7 @@ where
     /// assert!(v.capacity() >= 20);
     /// # Ok::<(), Error>(())
     /// ```
-    pub fn with_capacity(capacity: usize, flags: Flags) -> Result<Self, AllocError> {
+    pub fn with_capacity(capacity: usize, flags: A::Flags) -> Result<Self, AllocError> {
         let mut v = Vec::new();
 
         v.reserve(capacity, flags)?;
@@ -619,7 +619,7 @@ where
     ///
     /// # Ok::<(), Error>(())
     /// ```
-    pub fn reserve(&mut self, additional: usize, flags: Flags) -> Result<(), AllocError> {
+    pub fn reserve(&mut self, additional: usize, flags: A::Flags) -> Result<(), AllocError> {
         let len = self.len();
         let cap = self.capacity();
 
@@ -737,7 +737,7 @@ where
 
 impl<T: Clone, A: Allocator> Vec<T, A> {
     /// Extend the vector by `n` clones of `value`.
-    pub fn extend_with(&mut self, n: usize, value: T, flags: Flags) -> Result<(), AllocError> {
+    pub fn extend_with(&mut self, n: usize, value: T, flags: A::Flags) -> Result<(), AllocError> {
         if n == 0 {
             return Ok(());
         }
@@ -776,7 +776,7 @@ impl<T: Clone, A: Allocator> Vec<T, A> {
     /// assert_eq!(&v, &[1, 20, 30, 40, 50, 60]);
     /// # Ok::<(), Error>(())
     /// ```
-    pub fn extend_from_slice(&mut self, other: &[T], flags: Flags) -> Result<(), AllocError> {
+    pub fn extend_from_slice(&mut self, other: &[T], flags: A::Flags) -> Result<(), AllocError> {
         self.reserve(other.len(), flags)?;
         for (slot, item) in core::iter::zip(self.spare_capacity_mut(), other) {
             slot.write(item.clone());
@@ -792,7 +792,7 @@ impl<T: Clone, A: Allocator> Vec<T, A> {
     }
 
     /// Create a new `Vec<T, A>` and extend it by `n` clones of `value`.
-    pub fn from_elem(value: T, n: usize, flags: Flags) -> Result<Self, AllocError> {
+    pub fn from_elem(value: T, n: usize, flags: A::Flags) -> Result<Self, AllocError> {
         let mut v = Self::with_capacity(n, flags)?;
 
         v.extend_with(n, value, flags)?;
@@ -817,7 +817,7 @@ impl<T: Clone, A: Allocator> Vec<T, A> {
     ///
     /// # Ok::<(), Error>(())
     /// ```
-    pub fn resize(&mut self, new_len: usize, value: T, flags: Flags) -> Result<(), AllocError> {
+    pub fn resize(&mut self, new_len: usize, value: T, flags: A::Flags) -> Result<(), AllocError> {
         match new_len.checked_sub(self.len()) {
             Some(n) => self.extend_with(n, value, flags),
             None => {
@@ -1137,7 +1137,7 @@ where
     ///
     /// Note that `IntoIter::collect` doesn't require `Flags`, since it re-uses the existing backing
     /// buffer. However, this backing buffer may be shrunk to the actual count of elements.
-    pub fn collect(self, flags: Flags) -> Vec<T, A> {
+    pub fn collect(self, flags: A::Flags) -> Vec<T, A> {
         let old_layout = self.layout;
         let (mut ptr, buf, len, mut cap) = self.into_raw_parts();
         let has_advanced = ptr != buf.as_ptr();

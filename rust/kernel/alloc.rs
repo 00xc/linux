@@ -30,7 +30,7 @@ use core::{alloc::Layout, ptr::NonNull};
 /// They can be combined with the operators `|`, `&`, and `!`.
 ///
 /// Values can be used from the [`flags`] module.
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, PartialEq, Default)]
 pub struct Flags(u32);
 
 impl Flags {
@@ -68,7 +68,9 @@ impl core::ops::Not for Flags {
 
 /// Allocation flags.
 ///
-/// These are meant to be used in functions that can allocate memory.
+/// These are meant to be used in functions that can allocate memory, as
+/// documented in:
+/// <https://docs.kernel.org/core-api/mm-api.html#mm-api-gfp-flags>.
 pub mod flags {
     use super::Flags;
 
@@ -165,6 +167,9 @@ pub unsafe trait Allocator {
     /// the requested layout has a smaller alignment.
     const MIN_ALIGN: usize;
 
+    /// Flags passed to the allocator implementation to control its behavior.
+    type Flags: Copy + Default;
+
     /// Allocate memory based on `layout`, `flags` and `nid`.
     ///
     /// On success, returns a buffer represented as `NonNull<[u8]>` that satisfies the layout
@@ -178,10 +183,11 @@ pub unsafe trait Allocator {
     /// - valid for reads and writes for `layout.size()` bytes, until it is passed to
     ///   [`Allocator::free`] or [`Allocator::realloc`],
     /// - aligned to `layout.align()`,
-    ///
-    /// Additionally, `Flags` are honored as documented in
-    /// <https://docs.kernel.org/core-api/mm-api.html#mm-api-gfp-flags>.
-    fn alloc(layout: Layout, flags: Flags, nid: NumaNode) -> Result<NonNull<[u8]>, AllocError> {
+    fn alloc(
+        layout: Layout,
+        flags: Self::Flags,
+        nid: NumaNode,
+    ) -> Result<NonNull<[u8]>, AllocError> {
         // SAFETY: Passing `None` to `realloc` is valid by its safety requirements and asks for a
         // new memory allocation.
         unsafe { Self::realloc(None, layout, Layout::new::<()>(), flags, nid) }
@@ -231,7 +237,7 @@ pub unsafe trait Allocator {
         ptr: Option<NonNull<u8>>,
         layout: Layout,
         old_layout: Layout,
-        flags: Flags,
+        flags: Self::Flags,
         nid: NumaNode,
     ) -> Result<NonNull<[u8]>, AllocError>;
 
@@ -253,7 +259,7 @@ pub unsafe trait Allocator {
                 Some(ptr),
                 Layout::new::<()>(),
                 layout,
-                Flags(0),
+                Self::Flags::default(),
                 NumaNode::NO_NODE,
             )
         };

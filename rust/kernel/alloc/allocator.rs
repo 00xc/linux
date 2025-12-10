@@ -141,6 +141,7 @@ impl Kmalloc {
 // - `realloc` satisfies the guarantees, since `ReallocFunc::call` has the same.
 unsafe impl Allocator for Kmalloc {
     const MIN_ALIGN: usize = ARCH_KMALLOC_MINALIGN;
+    type Flags = Flags;
 
     #[inline]
     unsafe fn realloc(
@@ -211,6 +212,7 @@ impl Vmalloc {
 // - `realloc` satisfies the guarantees, since `ReallocFunc::call` has the same.
 unsafe impl Allocator for Vmalloc {
     const MIN_ALIGN: usize = kernel::page::PAGE_SIZE;
+    type Flags = Flags;
 
     #[inline]
     unsafe fn realloc(
@@ -232,6 +234,7 @@ unsafe impl Allocator for Vmalloc {
 // - `realloc` satisfies the guarantees, since `ReallocFunc::call` has the same.
 unsafe impl Allocator for KVmalloc {
     const MIN_ALIGN: usize = ARCH_KMALLOC_MINALIGN;
+    type Flags = Flags;
 
     #[inline]
     unsafe fn realloc(
