@@ -708,7 +708,7 @@ impl<T> AsPageIter for VBox<T> {
         T: 'a;
 
     fn page_iter(&mut self) -> Self::Iter<'_> {
-        let ptr = self.0.cast();
+        let ptr = NonNull::from(self.deref()).cast();
         let size = core::mem::size_of::<T>();
 
         // SAFETY:
